@@ -1,3 +1,6 @@
+# https://juliadynamics.github.io/Agents.jl/stable/tutorial/#Step-2:-the-@agent-command
+
+
 using Agents
 
 @agent struct SchellingAgent(GridAgent{2})
