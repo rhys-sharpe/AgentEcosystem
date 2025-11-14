@@ -4,39 +4,62 @@ using Pkg
 Pkg.activate(".")
 using Agents
 using CairoMakie
+using Random
+
+@agent struct Plant(GridAgent{2})
+end
 
 @agent struct Prey(GridAgent{2})
     age::Int32
     living::Bool
+    energy::Int32
 end
+
+@agent struct Predator(GridAgent{2})
+    age::Int32
+    living::Bool
+end
+
+const lifespan::Dict = Dict([(Prey, 7), (Predator, 5)])
 
 # age!(a::Prey) = a.age++
 age!(a::Prey) = a.age+=1
 
-function move(a::Prey)
+function move(a::Prey)::SVector
     
 end
+
+function kill_agent!(agent, model)
+    agent.living = false
+    remove_agent!(agent, model)
+end
+
+chance_of_death(lifespan, current_age) = ((1/lifespan) * current_age) - 0.5
 
 function agent_step!(agent, model)
     # Animals over a certain age die
     # Should this be encoded as a constant?
     age!(agent)
-    if agent.age > 10
-        agent.living = false
-        remove_agent!(agent, model)
+    if rand() < chance_of_death(10, agent.age)
+        kill_agent!(agent, model)
+    else
+        # look
+        # move
+        randomwalk!(agent, model)
+        # reproduce
     end
 end
 
-function initialize(; total_agents=10, gridsize=(20, 20))
+function initialize(; total_agents=40, gridsize=(40, 40))
 
-    space = GridSpaceSingle((20, 20); periodic=false, metric=:chebsyshev)
+    space = GridSpaceSingle(gridsize; periodic=false, metric = :chebyshev)
 
     abm = StandardABM(
         Prey, space;
         agent_step!
     )
 
-    for _ ∈ 1:10
+    for _ ∈ 1:total_agents
         add_agent_single!(abm; age=0, living=true)
     end
     abm
